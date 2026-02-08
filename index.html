@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MATCHPOINT | Real Sociedad de Tenis & Recreo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@200;300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              heritage: {
+                dark: "#0B1A13",  // Verde inglés profundo
+                gold: "#B8924A",  // Oro viejo
+                cream: "#F4F1EA", // Papel pergamino
+                clay: "#9B422D",  // Tierra batida
+                forest: "#162E24",
+              }
+            },
+            fontFamily: {
+              serif: ['"Playfair Display"', "serif"],
+              sans: ['"Montserrat"', "sans-serif"],
+            },
+            animation: {
+              'fade-in-up': 'fadeInUp 1s ease-out forwards',
+            }
+          },
+        },
+      };
+
+      function handleImageError(img, iconClass) {
+        const container = img.parentElement;
+        img.style.display = 'none';
+        const fallback = document.createElement('div');
+        fallback.className = "absolute inset-0 flex items-center justify-center bg-heritage-dark flex-col space-y-4";
+        fallback.innerHTML = `
+          <i class="${iconClass} text-heritage-gold/30 text-8xl"></i>
+          <span class="text-[8px] uppercase tracking-[0.4em] text-heritage-gold/40 italic">Imagen en mantenimiento</span>
+        `;
+        container.appendChild(fallback);
+      }
+    </script>
+
+    <style>
+      body {
+        background-color: #F4F1EA;
+        color: #0B1A13;
+        overflow-x: hidden;
+      }
+      
+      .section-border {
+        border-bottom: 1px solid rgba(184, 146, 74, 0.2);
+      }
+      .img-vintage {
+        transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .img-vintage:hover {
+        transform: scale(1.03);
+        filter: sepia(0.2);
+      }
+      .ornament-frame {
+        outline: 1px solid #B8924A;
+        outline-offset: -15px;
+        position: relative;
+      }
+      .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+      }
+      .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #B8924A;
+        opacity: 0.3;
+      }
+      .divider:not(:empty)::before { margin-right: 2rem; }
+      .divider:not(:empty)::after { margin-left: 2rem; }
+
+      .bg-wood-texture {
+        background-color: #1a1a1a;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath fill='%23b8924a' fill-opacity='0.05' d='M1 3h1v1H1V3zm2-2h1v1H2V1z'%3E%3C/path%3E%3C/svg%3E");
+      }
+      
+      .hero-overlay {
+        background: linear-gradient(to bottom, rgba(11, 26, 19, 0.2), rgba(11, 26, 19, 0.8));
+      }
+
+      /* Animación del Ticker de Noticias */
+      .news-ticker-track {
+        display: flex;
+        gap: 3rem;
+        width: max-content;
+        animation: scroll-left 50s linear infinite;
+      }
+      
+      .news-ticker-track:hover {
+        animation-play-state: paused;
+      }
+
+      @keyframes scroll-left {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+
+      /* Estilos para el Tablón (Modal) */
+      .modal-blur {
+        backdrop-filter: blur(8px);
+        background-color: rgba(11, 26, 19, 0.98);
+      }
+
+      .news-card {
+        border-left: 4px solid #B8924A;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+      .news-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 0; height: 100%;
+        background: rgba(184, 146, 74, 0.05);
+        transition: width 0.3s ease;
+      }
+      .news-card:hover::before {
+        width: 100%;
+      }
+      .news-card:hover {
+        transform: translateX(10px);
+      }
+
+      /* Botones chulos */
+      .btn-heritage {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s ease;
+      }
+      .btn-heritage::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+      }
+      .btn-heritage:hover::after {
+        left: 100%;
+      }
+
+      /* Efecto Reveal en Scroll */
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease-out;
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+
+    <!-- MODAL TABLÓN DE ANUNCIOS -->
+    <div id="news-modal" class="fixed inset-0 z-[100] hidden opacity-0 transition-opacity duration-500 overflow-y-auto modal-blur">
+      <div class="min-h-screen py-20 px-6 flex flex-col items-center">
+        <button onclick="toggleNewsModal()" class="fixed top-10 right-10 text-heritage-gold hover:text-white transition-colors text-4xl">
+          <i class="ph ph-x-circle"></i>
+        </button>
+        
+        <div class="max-w-4xl w-full">
+          <div class="text-center mb-16">
+            <span class="text-heritage-gold uppercase tracking-[0.5em] text-[10px] font-bold">Gaceta Oficial</span>
+            <h2 class="font-serif text-6xl text-heritage-cream italic mt-4">Tablón de Anuncios</h2>
+            <div class="divider mt-6 opacity-30"></div>
+          </div>
+
+          <div id="modal-news-container" class="space-y-8">
+            <!-- Las noticias se cargarán aquí por JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETIQUETA SUPERIOR + RELOJ -->
+    <div class="bg-heritage-dark text-heritage-gold py-2 text-[10px] uppercase tracking-[0.5em] flex justify-between px-8 items-center font-bold border-b border-heritage-gold/20">
+        <span class="hidden md:block">Sociedad Privada — Est. 1992</span>
+        <span class="text-center w-full md:w-auto">Código de Etiqueta Obligatorio</span>
+        <span id="club-clock" class="hidden md:block text-heritage-cream/60">00:00:00</span>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="bg-heritage-cream/95 backdrop-blur-md sticky top-0 z-50 border-b border-heritage-gold/10">
+      <div class="max-w-screen-2xl mx-auto px-8 py-6 flex flex-col lg:flex-row justify-between items-center gap-8">
+        <div class="hidden lg:flex items-center gap-10 text-[11px] font-bold uppercase tracking-[0.2em]">
+            <a href="#deportes" class="hover:text-heritage-gold transition-colors relative group">
+                Deportes
+                <span class="absolute -bottom-1 left-0 w-0 h-px bg-heritage-gold transition-all group-hover:w-full"></span>
+            </a>
+            <a href="#bienestar" class="hover:text-heritage-gold transition-colors relative group">
+                Bienestar
+                <span class="absolute -bottom-1 left-0 w-0 h-px bg-heritage-gold transition-all group-hover:w-full"></span>
+            </a>
+        </div>
+        <a href="#" class="text-center transform hover:scale-105 transition-transform">
+            <h1 class="font-serif text-5xl tracking-tighter text-heritage-dark">MATCHPOINT</h1>
+            <div class="divider text-[9px] uppercase tracking-[0.4em] mt-2 font-bold text-heritage-gold">Real Club de Recreo</div>
+        </a>
+        <div class="hidden lg:flex items-center gap-10 text-[11px] font-bold uppercase tracking-[0.2em]">
+            <a href="#gastronomia" class="hover:text-heritage-gold transition-colors relative group">
+                Gastronomía
+                <span class="absolute -bottom-1 left-0 w-0 h-px bg-heritage-gold transition-all group-hover:w-full"></span>
+            </a>
+            <a href="#contacto" class="hover:text-heritage-gold transition-colors relative group">
+                Admisión
+                <span class="absolute -bottom-1 left-0 w-0 h-px bg-heritage-gold transition-all group-hover:w-full"></span>
+            </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="relative h-[90vh] overflow-hidden flex items-center justify-center bg-heritage-dark">
+        <img src="https://images.unsplash.com/photo-1665223471595-4077d43dc5b7" 
+             class="absolute inset-0 w-full h-full object-cover" 
+             onerror="handleImageError(this, 'ph ph-castle-turret')"
+             alt="Entrada del club">
+        <div class="absolute inset-0 hero-overlay"></div>
+        <div class="relative z-10 text-center px-6 max-w-5xl">
+            <h2 class="font-serif text-7xl md:text-9xl text-heritage-cream mb-6 italic leading-none drop-shadow-2xl">Tradición en <br> Movimiento.</h2>
+            <p class="text-heritage-cream/90 text-lg md:text-2xl font-light mb-12 italic tracking-wide max-w-2xl mx-auto drop-shadow-md">
+                Bienvenidos a la herencia del deporte. Un refugio de distinción donde el tiempo se mide en sets.
+            </p>
+            <a href="#contacto" class="btn-heritage px-10 py-5 bg-heritage-gold text-heritage-dark font-bold uppercase tracking-widest text-xs hover:bg-white transition-all shadow-2xl">Solicitar Membresía</a>
+        </div>
+    </header>
+
+    <!-- TICKER DE NOTICIAS -->
+    <section onclick="toggleNewsModal()" class="bg-heritage-dark py-10 overflow-hidden border-b border-heritage-gold/20 relative cursor-pointer group hover:bg-black/50 transition-colors">
+        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 pointer-events-none">
+            <span class="bg-heritage-gold text-heritage-dark px-4 py-2 text-[10px] font-bold uppercase tracking-widest shadow-xl">Ver Tablón Completo</span>
+        </div>
+        
+        <div class="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-heritage-dark to-transparent z-10 pointer-events-none"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-heritage-dark to-transparent z-10 pointer-events-none"></div>
+
+        <div class="news-ticker-track px-6" id="news-ticker-container">
+            <!-- Se inyecta por JS -->
+        </div>
+    </section>
+
+    <!-- SECCIÓN TENIS -->
+    <section id="deportes" class="py-24 bg-heritage-cream reveal">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                <div class="relative ornament-frame p-4 bg-heritage-clay h-[600px] flex items-center justify-center overflow-hidden shadow-2xl">
+                    <img src="https://images.pexels.com/photos/209977/pexels-photo-209977.jpeg?auto=compress&cs=tinysrgb&w=1200" 
+                         class="absolute inset-0 w-full h-full object-cover img-vintage" 
+                         onerror="handleImageError(this, 'ph ph-tennis-ball')"
+                         alt="Pista de tenis">
+                </div>
+                <div class="space-y-10">
+                    <div>
+                        <span class="text-heritage-gold font-bold uppercase tracking-[0.4em] text-xs">El Alma del Club</span>
+                        <h3 class="font-serif text-6xl mt-4 italic">Tenis de <br> Etiqueta</h3>
+                    </div>
+                    <p class="text-heritage-dark/80 text-xl leading-relaxed font-light italic text-balance">
+                        Mantenemos el rigor de las pistas de tierra batida roja. Exigimos vestimenta blanca y un comportamiento impecable basado en el honor del juego. 
+                    </p>
+                    <div class="grid grid-cols-2 gap-12 border-t border-heritage-gold/20 pt-10">
+                        <div>
+                            <h4 class="font-bold uppercase text-[10px] tracking-widest mb-4 text-heritage-gold">Horarios</h4>
+                            <p class="text-sm italic">Diario: 07:00 — 22:30<br>Mantenimiento: 14:00 — 15:30</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold uppercase text-[10px] tracking-widest mb-4 text-heritage-gold">Instalaciones</h4>
+                            <ul class="text-sm italic space-y-2">
+                                <li>• 10 Pistas exteriores</li>
+                                <li>• 2 Pistas cubiertas</li>
+                                <li>• Muro de práctica</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN VALORES -->
+    <section class="py-24 bg-heritage-cream section-border overflow-hidden">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="text-center mb-20 reveal">
+                <span class="text-heritage-gold font-bold uppercase tracking-[0.5em] text-[10px]">Cimientos</span>
+                <h3 class="font-serif text-5xl italic mt-4">Nuestra Filosofía</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="group p-10 border border-heritage-gold/20 hover:bg-heritage-dark transition-all duration-500 reveal">
+                    <i class="ph ph-hand-heart text-5xl text-heritage-gold mb-6 block"></i>
+                    <h4 class="font-serif text-2xl mb-4 group-hover:text-heritage-cream transition-colors italic">Integridad</h4>
+                    <p class="text-sm text-heritage-dark/60 group-hover:text-heritage-cream/60 italic leading-relaxed">Cada punto se gana con honor. Respeto absoluto al oponente y a las reglas no escritas del caballero.</p>
+                </div>
+                <div class="group p-10 border border-heritage-gold/20 hover:bg-heritage-dark transition-all duration-500 reveal">
+                    <i class="ph ph-hourglass text-5xl text-heritage-gold mb-6 block"></i>
+                    <h4 class="font-serif text-2xl mb-4 group-hover:text-heritage-cream transition-colors italic">Perpetuidad</h4>
+                    <p class="text-sm text-heritage-dark/60 group-hover:text-heritage-cream/60 italic leading-relaxed">No seguimos modas efímeras. Nuestra elegancia reside en la inmutabilidad de la tradición.</p>
+                </div>
+                <div class="group p-10 border border-heritage-gold/20 hover:bg-heritage-dark transition-all duration-500 reveal">
+                    <i class="ph ph-users-three text-5xl text-heritage-gold mb-6 block"></i>
+                    <h4 class="font-serif text-2xl mb-4 group-hover:text-heritage-cream transition-colors italic">Hermandad</h4>
+                    <p class="text-sm text-heritage-dark/60 group-hover:text-heritage-cream/60 italic leading-relaxed">Más que un club, una familia selecta unida por la pasión al deporte y el buen vivir.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN FÚTBOL Y PÁDEL -->
+    <section class="py-24 bg-heritage-dark text-heritage-cream reveal">
+        <div class="max-w-screen-2xl mx-auto px-8 grid grid-cols-1 lg:grid-cols-2 gap-px bg-heritage-gold/20 shadow-inner">
+            <div class="p-16 space-y-8 bg-heritage-dark group overflow-hidden">
+                <div class="w-full h-80 bg-heritage-forest overflow-hidden relative flex items-center justify-center border border-heritage-gold/10">
+                    <img src="https://images.pexels.com/photos/46798/the-ball-stadion-football-the-pitch-46798.jpeg?auto=compress&cs=tinysrgb&w=1200" 
+                         class="w-full h-full object-cover opacity-40 group-hover:opacity-80 transition-all duration-1000 group-hover:scale-110" 
+                         onerror="handleImageError(this, 'ph ph-soccer-ball')"
+                         alt="Fútbol">
+                </div>
+                <h4 class="font-serif text-4xl italic text-heritage-gold">Fútbol en Césped Natural</h4>
+                <p class="text-heritage-cream/60 font-light leading-relaxed italic">
+                    Contamos con dos campos reglamentarios. El césped es tratado con técnicas de paisajismo clásico para asegurar un bote perfecto.
+                </p>
+                <div class="text-[10px] uppercase tracking-widest border-t border-heritage-gold/10 pt-6 flex justify-between">
+                    <span>Ligas de Veteranos</span>
+                    <span>Sáb. y Dom. 09:00 — 14:00</span>
+                </div>
+            </div>
+            <div class="p-16 space-y-8 bg-heritage-dark group overflow-hidden">
+                <div class="w-full h-80 bg-heritage-gold/10 overflow-hidden relative flex items-center justify-center border border-heritage-gold/10">
+                    <img src="https://images.unsplash.com/photo-1526888935184-a82d2a4b7e67" 
+                         class="w-full h-full object-cover opacity-40 group-hover:opacity-80 transition-all duration-1000 group-hover:scale-110" 
+                         onerror="handleImageError(this, 'ph ph-racket')"
+                         alt="Pista de pádel">
+                </div>
+                <h4 class="font-serif text-4xl italic text-heritage-gold">Pádel de Cristal y Muro</h4>
+                <p class="text-heritage-cream/60 font-light leading-relaxed italic">
+                    Ocho pistas rodeadas de vegetación. Mantienen el diseño sobrio del club, combinando estética tradicional con la mejor tecnología de juego.
+                </p>
+                <div class="text-[10px] uppercase tracking-widest border-t border-heritage-gold/10 pt-6 flex justify-between">
+                    <span>Reservas Online</span>
+                    <span>Diario 08:00 — 23:00</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BIENESTAR -->
+    <section id="bienestar" class="py-24 bg-heritage-cream reveal">
+        <div class="max-w-screen-2xl mx-auto px-8">
+            <div class="flex flex-col lg:flex-row gap-20">
+                <div class="flex-1 space-y-8">
+                    <span class="text-heritage-gold font-bold uppercase tracking-[0.4em] text-[10px]">Cultura Física</span>
+                    <h3 class="font-serif text-5xl italic">Gimnasio de Hierro</h3>
+                    <div class="w-full h-[450px] bg-heritage-dark relative overflow-hidden flex items-center justify-center ornament-frame p-2">
+                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48" 
+                             class="absolute inset-0 w-full h-full object-cover opacity-60 hover:opacity-100 transition-opacity duration-700" 
+                             onerror="handleImageError(this, 'ph ph-barbell')"
+                             alt="Gimnasio">
+                    </div>
+                    <p class="text-heritage-dark/70 font-light italic leading-relaxed">
+                        Un espacio honesto. Sin distracciones. Pesas rusas y entrenamiento funcional de alto rendimiento en un entorno industrial clásico.
+                    </p>
+                    <div class="text-[10px] font-bold uppercase tracking-widest py-2 border-b border-heritage-gold/20 flex justify-between">
+                        <span>Lunes a Viernes</span>
+                        <span>06:30 — 22:30</span>
+                    </div>
+                </div>
+                <div class="flex-1 space-y-8 lg:mt-32">
+                    <span class="text-heritage-gold font-bold uppercase tracking-[0.4em] text-[10px]">Oasis Azul</span>
+                    <h3 class="font-serif text-5xl italic">Piscina</h3>
+                    <div class="w-full h-[450px] bg-blue-900/10 relative overflow-hidden flex items-center justify-center ornament-frame p-2">
+                        <img src="https://images.unsplash.com/photo-1558617320-e695f0d420de" 
+                             class="absolute inset-0 w-full h-full object-cover opacity-70 hover:opacity-100 transition-opacity duration-700" 
+                             onerror="handleImageError(this, 'ph ph-waves')"
+                             alt="Piscina">
+                    </div>
+                    <p class="text-heritage-dark/70 font-light italic leading-relaxed">
+                        Abierta exclusivamente en temporada estival. Un entorno de paz rodeado de pérgolas de madera y servicio de club social.
+                    </p>
+                    <div class="text-[10px] font-bold uppercase tracking-widest py-2 border-b border-heritage-gold/20 flex justify-between">
+                        <span>Temporada Jun - Sep</span>
+                        <span>10:00 — 21:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GASTRONOMÍA -->
+    <section id="gastronomia" class="relative py-32 bg-heritage-forest text-heritage-cream overflow-hidden reveal">
+        <div class="max-w-screen-xl mx-auto px-8 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div class="space-y-12">
+                <span class="text-heritage-gold font-bold uppercase tracking-[0.4em] text-xs">Experiencia Culinaria</span>
+                <h3 class="font-serif text-7xl italic leading-none text-balance">Restaurante <br> El Mirador</h3>
+                <p class="text-xl font-light italic text-heritage-cream/80 leading-relaxed text-balance">
+                    Mantelería de lino y cocina de mercado. Nuestra bodega custodia referencias históricas para celebrar cada victoria.
+                </p>
+                <div class="grid grid-cols-2 gap-8 py-10 border-t border-heritage-gold/30">
+                    <div>
+                        <h5 class="text-heritage-gold font-bold uppercase text-[10px] tracking-widest mb-2">Almuerzos</h5>
+                        <p class="text-sm italic">13:30 — 16:30</p>
+                    </div>
+                    <div>
+                        <h5 class="text-heritage-gold font-bold uppercase text-[10px] tracking-widest mb-2">Cenas</h5>
+                        <p class="text-sm italic">20:30 — 00:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="w-full h-80 bg-heritage-dark rounded-full border-2 border-heritage-gold flex items-center justify-center overflow-hidden relative shadow-2xl transform -rotate-3 hover:rotate-0 transition-transform duration-700">
+                    <img src="https://images.pexels.com/photos/941861/pexels-photo-941861.jpeg?auto=compress&cs=tinysrgb&w=800" 
+                         class="w-full h-full object-cover opacity-80" 
+                         onerror="handleImageError(this, 'ph ph-cooking-pot')"
+                         alt="Mesa de restaurante">
+                </div>
+                <div class="w-full h-80 bg-wood-texture border-2 border-heritage-gold mt-20 flex items-center justify-center overflow-hidden relative shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-700">
+                    <img src="https://images.pexels.com/photos/1283219/pexels-photo-1283219.jpeg?auto=compress&cs=tinysrgb&w=800" 
+                         class="w-full h-full object-cover opacity-80" 
+                         onerror="handleImageError(this, 'ph ph-wine')"
+                         alt="Bodega">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADMISIÓN -->
+    <section id="contacto" class="py-24 bg-heritage-cream reveal">
+        <div class="max-w-4xl mx-auto px-8 border-4 border-double border-heritage-gold p-16 bg-white shadow-2xl relative">
+            <div class="text-center mb-16">
+                <h3 class="font-serif text-5xl italic mb-4">Solicitud de Admisión</h3>
+                <p class="text-heritage-dark/60 font-light italic">Se requiere el aval de dos socios para procesar cualquier solicitud de membresía activa.</p>
+            </div>
+            <form class="space-y-10" onsubmit="event.preventDefault();">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <input type="text" placeholder="Nombre y Apellidos" class="w-full bg-transparent border-b border-heritage-dark/30 py-3 focus:outline-none focus:border-heritage-gold font-serif text-xl italic transition-all">
+                    <input type="email" placeholder="Correo Electrónico" class="w-full bg-transparent border-b border-heritage-dark/30 py-3 focus:outline-none focus:border-heritage-gold font-serif text-xl italic transition-all">
+                </div>
+                <textarea rows="3" placeholder="Motivo de la solicitud..." class="w-full bg-transparent border-b border-heritage-dark/30 py-3 focus:outline-none focus:border-heritage-gold font-serif text-xl italic transition-all"></textarea>
+                <div class="text-center">
+                    <button class="btn-heritage px-20 py-6 bg-heritage-dark text-heritage-gold font-bold uppercase tracking-[0.4em] text-xs hover:bg-heritage-gold hover:text-heritage-dark transition-all duration-500 shadow-xl">
+                        Enviar Candidatura
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-heritage-dark text-heritage-cream/40 py-20">
+        <div class="max-w-screen-2xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-10">
+            <div class="text-center md:text-left">
+                <h2 class="font-serif text-4xl text-heritage-gold mb-2 tracking-tighter">MATCHPOINT</h2>
+                <p class="text-[9px] uppercase tracking-[0.6em] font-bold">Sociedad Real de Recreo — MCMXCII</p>
+            </div>
+            <div class="text-center md:text-right text-[10px] uppercase tracking-[0.2em] space-y-2">
+                <p>Av. de los Príncipes, 24 — Madrid</p>
+                <p>+34 91 555 44 33 — info@matchpointsociety.com</p>
+            </div>
+        </div>
+        <div class="text-center mt-16 text-[8px] uppercase tracking-[0.4em] text-heritage-gold/30 border-t border-heritage-gold/10 pt-8">
+            © 2026 Reservado el Derecho de Admisión — Diseñado con Honor
+        </div>
+    </footer>
+
+    <script>
+      // Base de datos de noticias
+      const newsDatabase = [
+        {
+          id: 1,
+          category: "Torneo Anual",
+          title: "V Campeonato Regional",
+          desc: "Inscripciones abiertas para categorías Senior y Veteranos. Cierre: 20 Feb.",
+          longDesc: "El club se enorgullece de presentar la quinta edición del Campeonato Regional. Este año contaremos con el patrocinio oficial de marcas de herencia. Las finales serán seguidas de un cocktail de gala en la terraza norte. Se requiere confirmación de hándicap actualizado.",
+          icon: "ph ph-trophy",
+          colorClass: "text-heritage-gold",
+          date: "10 Feb 2026"
+        },
+        {
+          id: 2,
+          category: "Mantenimiento",
+          title: "Piscina Olímpica",
+          desc: "Cerrada por labores de filtrado y limpieza del vaso del 12 al 14 de este mes.",
+          longDesc: "Con el fin de mantener los estándares de calidad de nuestras aguas, el vaso olímpico será drenado parcialmente para mantenimiento de los sistemas de purificación de cuarzo. Agradecemos su comprensión durante este breve receso.",
+          icon: "ph ph-warning-octagon",
+          colorClass: "text-heritage-clay",
+          date: "08 Feb 2026"
+        },
+        {
+          id: 3,
+          category: "Actividades",
+          title: "Clases de Zumba",
+          desc: "Vuelven las sesiones con Laura M. Todos los martes y jueves a las 19:00h.",
+          longDesc: "Debido a la gran demanda, ampliamos el aforo de las clases de zumba fitness en el área de césped sur. Energía, música y deporte en un entorno inmejorable.",
+          icon: "ph ph-music-notes",
+          colorClass: "text-heritage-gold",
+          date: "05 Feb 2026"
+        },
+        {
+          id: 4,
+          category: "Evento Social",
+          title: "Cata de Vinos",
+          desc: "Exclusivo socios. Presentación de la nueva bodega D.O. Ribera.",
+          longDesc: "El sumiller residente nos guiará a través de un viaje sensorial por los viñedos de Castilla. Maridaje incluido con selección de quesos de la sierra madrileña.",
+          icon: "ph ph-wine",
+          colorClass: "text-heritage-gold",
+          date: "01 Feb 2026"
+        },
+        {
+          id: 5,
+          category: "Comunicado",
+          title: "Código de Etiqueta Invierno",
+          desc: "Recordatorio sobre el uso de prendas adecuadas en el Club Social.",
+          longDesc: "Se recuerda a los señores socios que el acceso al restaurante a partir de las 20:30h requiere el uso de chaqueta o prenda de abrigo formal acorde a la distinción de la sala.",
+          icon: "ph ph-shield-check",
+          colorClass: "text-heritage-gold",
+          date: "28 Ene 2026"
+        }
+      ];
+
+      // Ticker logic
+      function initTicker() {
+        const container = document.getElementById('news-ticker-container');
+        const newsItems = [...newsDatabase, ...newsDatabase].map(item => `
+          <div class="flex-shrink-0 w-96 bg-heritage-forest/40 border border-heritage-gold/30 p-6 flex items-start gap-5 hover:bg-heritage-forest/60 transition-colors cursor-default group">
+              <div class="${item.colorClass} text-3xl mt-1 group-hover:scale-110 transition-transform"><i class="${item.icon}"></i></div>
+              <div>
+                  <span class="text-[9px] uppercase tracking-widest ${item.colorClass} font-bold block mb-2 opacity-80">${item.category}</span>
+                  <h4 class="font-serif text-xl text-heritage-cream italic mb-2 leading-tight">${item.title}</h4>
+                  <p class="text-xs text-heritage-cream/70 font-light leading-relaxed">${item.desc}</p>
+              </div>
+          </div>
+        `).join('');
+        container.innerHTML = newsItems;
+      }
+
+      // Modal logic
+      function toggleNewsModal() {
+        const modal = document.getElementById('news-modal');
+        const isHidden = modal.classList.contains('hidden');
+        
+        if (isHidden) {
+          const modalContainer = document.getElementById('modal-news-container');
+          modalContainer.innerHTML = newsDatabase.map(item => `
+            <div class="news-card bg-heritage-dark/30 p-8 flex flex-col md:flex-row gap-10 border border-heritage-gold/10">
+              <div class="md:w-1/4">
+                <span class="text-heritage-gold/50 text-xs font-mono block mb-2">${item.date}</span>
+                <span class="text-heritage-gold uppercase tracking-widest text-[9px] font-bold border border-heritage-gold/20 px-3 py-1 inline-block">
+                  ${item.category}
+                </span>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-serif text-3xl text-heritage-cream italic mb-4 flex items-center gap-4">
+                  <i class="${item.icon} text-heritage-gold"></i>
+                  ${item.title}
+                </h3>
+                <p class="text-heritage-cream/60 font-light leading-relaxed text-lg italic">
+                  ${item.longDesc}
+                </p>
+              </div>
+            </div>
+          `).join('');
+
+          modal.classList.remove('hidden');
+          setTimeout(() => { modal.classList.remove('opacity-0'); document.body.style.overflow = 'hidden'; }, 10);
+        } else {
+          modal.classList.add('opacity-0');
+          setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 500);
+        }
+      }
+
+      // Clock Logic
+      function updateClock() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('es-ES', { hour12: false });
+        const clockEl = document.getElementById('club-clock');
+        if (clockEl) clockEl.textContent = timeString;
+      }
+      setInterval(updateClock, 1000);
+
+      // Reveal on Scroll Logic
+      function reveal() {
+        var reveals = document.querySelectorAll(".reveal");
+        for (var i = 0; i < reveals.length; i++) {
+          var windowHeight = window.innerHeight;
+          var elementTop = reveals[i].getBoundingClientRect().top;
+          var elementVisible = 150;
+          if (elementTop < windowHeight - elementVisible) {
+            reveals[i].classList.add("active");
+          }
+        }
+      }
+      window.addEventListener("scroll", reveal);
+
+      window.onload = function() {
+        initTicker();
+        updateClock();
+        reveal();
+      };
+    </script>
+  </body>
+</html>
